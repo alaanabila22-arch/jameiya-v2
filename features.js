@@ -9,7 +9,7 @@ async function archive(){
  try{
   const get=async k=>(await F.getDocs(F.collection(db,"groups",code,k))).docs.map(d=>({...d.data(),id:d.id}));
   const [ent,people]=await Promise.all([get("ent"),get("people")]);
-  body.textContent="";const all=ent.filter(x=>x.a>0&&x.d);
+  body.textContent="";const cur=document.getElementById("cur").value,all=ent.filter(x=>x.a>0&&x.d&&(x.c||"ج.م")===cur);
   if(!all.length){body.textContent="لا توجد مشتريات";return;}
   const name=id=>(people.find(p=>p.id===id)||{}).n||"—";
   const years=[...new Set(all.map(x=>x.d.slice(0,4)))].sort().reverse();
@@ -36,7 +36,7 @@ function pinScreen(mode){
  else btn("نسيت الرمز؟ تسجيل خروج",()=>{localStorage.removeItem(K);logout();},b);
 }
 const bar=el("div",null,document.body);bar.style.textAlign="center";
-btn("الأرشيف والتقارير",archive,bar);
+bar.id="fbar";btn("الأرشيف والتقارير",archive,bar).id="arch";
 btn("تعيين / تغيير PIN",()=>{if(saved()){pinScreen("change");const w=setInterval(()=>{if(!document.getElementById("pinbox")){clearInterval(w);pinScreen("set");}},200);}else pinScreen("set");},bar);
 btn("إيقاف القفل",()=>saved()&&pinScreen("off"),bar);
 btn("تسجيل خروج",logout,bar);

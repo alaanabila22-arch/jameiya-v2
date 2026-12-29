@@ -16,7 +16,7 @@ async function load(){
  el("section","عدد حسابات السكن: "+hs.length,out);
  for(const h of hs){const d=el("details",null,out),off=bl.some(b=>b.id===h.id);el("summary",h.name+(off?" (موقوف)":""),d);el("p","آخر دخول: "+when(h.last),d);
   const [ent,ppl,log]=await Promise.all(["ent","people","log"].map(k=>get("groups",h.id,k)));
-  el("p","الأشخاص: "+ppl.map(x=>x.n).join("، "),d);el("p","عدد المشتريات: "+ent.length+" | الإجمالي: "+ent.reduce((s,x)=>s+Number(x.a||0),0).toFixed(2),d);
+  el("p","الأشخاص: "+ppl.map(x=>x.n).join("، "),d);el("p","عدد المشتريات: "+ent.length+["ر.س","ج.م"].map(c=>" | "+c+": "+ent.filter(x=>(x.c||"ج.م")===c).reduce((s,x)=>s+Number(x.a||0),0).toFixed(2)).join(""),d);
   log.forEach(l=>el("div",Object.entries(l).filter(([k,v])=>k!=="id"&&typeof v==="string").map(x=>x[1]).join(" | "),d));
   el("button",off?"تفعيل الحساب":"إيقاف الحساب",d).onclick=async()=>{const b=F.writeBatch(db),r=F.doc(db,"blocked",h.id);off?b.delete(r):b.set(r,{at:Date.now()});
    b.set(F.doc(F.collection(db,"audit")),{by:auth.currentUser.email,at:Date.now(),action:(off?"تفعيل ":"إيقاف ")+h.name});await b.commit();load();};}

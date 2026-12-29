@@ -125,7 +125,7 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:500;padding:8px 2px}s
 </div>
 
 <section class="hero">
-  <div class="lbl">إجمالي مشتريات الأكل هذا الشهر</div>
+  <div class="lbl">مشتريات هذا الشهر</div>
   <div class="big" id="tot"></div>
   <div class="g2" style="margin-top:12px">
     <div><div class="lbl">نصيب كل شخص</div><div class="mid" id="share"></div></div>
@@ -133,8 +133,8 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:500;padding:8px 2px}s
   </div>
 </section>
 
-<section class="card">
-  <h2>حساب كل شخص</h2>
+<section class="card" id="accsec">
+  <h2 data-s="accsec">حساب كل شخص</h2>
   <ul class="list" id="acc"></ul>
   <div class="settle" id="settle" hidden></div>
   <div class="g2" style="margin-top:12px">
@@ -168,8 +168,8 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:500;padding:8px 2px}s
   <div id="toast" aria-live="polite"></div>
 </form>
 
-<section class="card">
-  <h2>المشتريات اليومية <span id="cnt"></span></h2>
+<section class="card" id="daysec">
+  <h2 data-s="daysec">المشتريات اليومية <span id="cnt"></span></h2>
   <ul class="list" id="days"></ul>
 </section>
 
@@ -212,7 +212,7 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:500;padding:8px 2px}s
     <p class="note" id="whoNote"></p>
   </div>
   <label class="f" style="margin-top:12px">العملة
-    <select id="cur"><option>ج.م</option><option>ر.س</option><option>د.إ</option><option>د.ك</option><option>$</option></select></label>
+    <select id="cur"><option value="ر.س">ر.س — الريال السعودي</option><option value="ج.م">ج.م — الجنيه المصري</option></select></label>
   <button class="add" id="inst" type="button" hidden>ثبّت التطبيق على الموبايل</button>
   <p class="note" id="iosHint" hidden>آيفون: من Safari اضغط زر المشاركة ثم «إضافة إلى الشاشة الرئيسية».</p>
   <button class="link" id="leave" type="button" style="margin-top:10px">الخروج من المجموعة</button>
@@ -328,7 +328,7 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:500;padding:8px 2px}s
     const a=parseFloat($("amt").value),p=$("pp").value;if(!(a>0)||!p){$("amt").focus();return;}
     if(!gate())return;
     const was=!!editing,e={id:editing?editing.id:"e"+Date.now()+Math.floor(Math.random()*1000),p,a,n:$("note").value.trim(),d:(dirty&&$("dt").value)?$("dt").value:iso(new Date())};
-    put("ent",e);logAct(was?"عدّل مشتريات "+nmOf(e.p)+": "+fmt(editing.a)+" ← "+fmt(a)+" "+S.cur:"أضاف مشتريات "+fmt(a)+" "+S.cur+" — اشتراها "+nmOf(e.p)+(e.n?" ("+e.n+")":""));endEdit();const k=e.d.slice(0,7);if(k<=CUR)VM=k;dayOpen[e.d.slice(0,10)]=true;
+    e.c=S.cur;put("ent",e);logAct(was?"عدّل مشتريات "+nmOf(e.p)+": "+fmt(editing.a)+" ← "+fmt(a)+" "+S.cur:"أضاف مشتريات "+fmt(a)+" "+S.cur+" — اشتراها "+nmOf(e.p)+(e.n?" ("+e.n+")":""));endEdit();const k=e.d.slice(0,7);if(k<=CUR)VM=k;dayOpen[e.d.slice(0,10)]=true;
     $("amt").value="";$("note").value="";render();$("amt").focus();
     toast(was?"تم حفظ التعديل.":"تم تسجيل "+fmt(a)+" "+S.cur+".");
   });
@@ -345,9 +345,9 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:500;padding:8px 2px}s
   const gone={};
   function purge(){} /* لا يوجد حذف تلقائي */
   function needWho(){const w=S.people.find(p=>p.id===me);if(w)return w;$("invd").open=true;$("whoNote").textContent="اختار اسمك هنا الأول، وبعدين ارجع احذف.";$("who").scrollIntoView({behavior:"smooth",block:"center"});$("who").focus();return null;}
-  const tdoc=(e,w)=>{const per=S.people.find(p=>p.id===e.p);return {id:e.id,p:e.p,pn:per?per.n:"",a:e.a,n:e.n||"",d:e.d,by:w.id,bn:w.n,at:Date.now()};};
+  const tdoc=(e,w)=>{const per=S.people.find(p=>p.id===e.p);return {id:e.id,p:e.p,pn:per?per.n:"",a:e.a,c:e.c||"ج.م",n:e.n||"",d:e.d,by:w.id,bn:w.n,at:Date.now()};};
   function trashEntry(e){const w=needWho();if(!w)return;commitOps([{r:ref("trash",e.id),d:tdoc(e,w)},{r:ref("ent",e.id)}]).then(()=>logAct("حذف مشتريات "+fmt(e.a)+" "+S.cur+" (اشتراها "+nmOf(e.p)+")")).catch(fail);}
-  function restore(x){const ops=[];if(!S.people.some(p=>p.id===x.p)){const mx=S.people.reduce((m,p)=>Math.max(m,p.o||0),0);ops.push({r:ref("people",x.p),d:{id:x.p,n:x.pn||"شخص محذوف",o:mx+1}});}ops.push({r:ref("ent",x.id),d:{id:x.id,p:x.p,a:x.a,n:x.n||"",d:x.d}},{r:ref("trash",x.id)});commitOps(ops).then(()=>{toast("تم الاسترجاع.");logAct("استرجع مشتريات "+fmt(x.a)+" "+S.cur+" (اشتراها "+(x.pn||"—")+")");}).catch(fail);}
+  function restore(x){const ops=[];if(!S.people.some(p=>p.id===x.p)){const mx=S.people.reduce((m,p)=>Math.max(m,p.o||0),0);ops.push({r:ref("people",x.p),d:{id:x.p,n:x.pn||"شخص محذوف",o:mx+1}});}ops.push({r:ref("ent",x.id),d:{id:x.id,p:x.p,a:x.a,c:x.c||"ج.م",n:x.n||"",d:x.d}},{r:ref("trash",x.id)});commitOps(ops).then(()=>{toast("تم الاسترجاع.");logAct("استرجع مشتريات "+fmt(x.a)+" "+S.cur+" (اشتراها "+(x.pn||"—")+")");}).catch(fail);}
   async function delPerson(p){const w=needWho();if(!w)return;try{const snap=await F.getDocs(F.query(colr("ent"),F.where("p","==",p.id)));const ops=[];let c=0;snap.docs.forEach(d=>{const e={...d.data(),id:d.id};if(e.a>0&&e.d){ops.push({r:ref("trash",e.id),d:tdoc(e,w)},{r:ref("ent",e.id)});c++;}else ops.push({r:ref("ent",e.id)});});ops.push({r:ref("people",p.id)});await commitOps(ops);logAct("حذف الشخص "+p.n+(c?" (ومشترياته راحت للسلة)":""));}catch(err){fail();}}
   $("who").onchange=()=>{me=$("who").value;try{localStorage.setItem(ME,me);}catch(e){}$("whoNote").textContent=me?"تمام، اسمك اتسجل على الجهاز ده.":"";render();};
   /* ---- helpers ---- */
@@ -358,9 +358,9 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:500;padding:8px 2px}s
   /* ---- month-only entries ---- */
   function subEnt(){
     if(entMonth===VM)return;entMonth=VM;if(entUnsub)entUnsub();
-    S.ent=[];loaded=false;
+    S.ent=S.all=[];loaded=false;
     entUnsub=F.onSnapshot(F.query(colr("ent"),F.where("d",">=",VM+"-01"),F.where("d","<",shift(VM,1)+"-01")),
-      s=>{S.ent=s.docs.map(d=>({...d.data(),id:d.id})).filter(x=>x.a>0&&x.d&&x.p);loaded=true;pending=s.metadata.hasPendingWrites;net();render();},
+      s=>{S.all=s.docs.map(d=>({...d.data(),id:d.id})).filter(x=>x.a>0&&x.d&&x.p);loaded=true;pending=s.metadata.hasPendingWrites;net();render();},
       ()=>{$("days").textContent="";$("days").appendChild(el("li","empty","تعذر تحميل البيانات. اتأكد من قواعد Firestore."));});
   }
 
@@ -469,6 +469,7 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:500;padding:8px 2px}s
 
 
   function render(){
+    S.ent=(S.all||[]).filter(x=>(x.c||"ج.م")===S.cur);
     subEnt();subDin();
     const P=S.people.slice().sort((a,b)=>(a.o||0)-(b.o||0)),n=P.length,cur=S.cur;
     const Lm=S.ent.filter(e=>e.d.slice(0,7)===VM),tot=sum(Lm),share=n?tot/n:0;
@@ -536,7 +537,7 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:500;padding:8px 2px}s
       const li=el("li","row"),m=el("div","m");
       m.append(el("div","n",x.n||"مشتريات"),el("div","c","اشتراها: "+(x.pn||"—")+" • "+pd(x.d.slice(0,10))),el("div","c","حذفه: "+(x.bn||"—")+" • "+dtm(x.at)));
       const r=el("button","ed","↩");r.type="button";r.setAttribute("aria-label","استرجع");r.onclick=()=>restore(x);
-      li.append(m,el("span","v",fmt(x.a)+" "+cur),r);tl.appendChild(li);
+      li.append(m,el("span","v",fmt(x.a)+" "+(x.c||"ج.م")),r);tl.appendChild(li);
     });
     const dl=$("dlist");dl.textContent="";
     const cnt={},vt={};S.dv.forEach(v=>{cnt[v.s]=(cnt[v.s]||0)+1;(vt[v.s]=vt[v.s]||[]).push(nm[v.p]||"—");});
