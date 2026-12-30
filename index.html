@@ -88,7 +88,7 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:500;padding:8px 2px}s
 :root[data-theme=dark]{--bg:#0d1826;--surface:#17263a;--ink:#eaf2fb;--muted:#a9bbd3;--line:#2b405c;--accent:#8dbdf2;--on-accent:#0b1b30;--hero:#1d4f8c;--over:#ff8b7e;--over-bg:#3b1b17;--glow1:transparent;--glow2:transparent;--dot:transparent;color-scheme:dark}
 .card,.nav{border-radius:22px}
 #themeBtn{display:block;margin:12px auto;padding:10px 18px;border-radius:14px;border:1px solid var(--line);background:var(--surface)}
-#themeBtn{display:none}body{background:linear-gradient(#1f5fa812 1px,#0000 1px) 0 0/28px 28px,linear-gradient(90deg,#1f5fa812 1px,#0000 1px) 0 0/28px 28px,var(--bg)!important}
+#themeBtn{display:none}body{background:transparent!important}.hero{background:var(--hero)!important}body::before{background:linear-gradient(180deg,#bcd8f7,#eaf2fb 55%,#fff)!important}:root[data-theme=dark] body::before{background:linear-gradient(180deg,#16304f,#0d1826 60%)!important}:root,:root[data-theme=light]{--muted:#46566d}
 </style>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("jp_theme")||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light")}catch(e){}</script>
 </head>
