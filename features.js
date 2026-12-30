@@ -30,16 +30,28 @@ async function archive(){
 const K="jp_pin_"+code;
 const hash=async(p,s)=>{const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(p),"PBKDF2",false,["deriveBits"]);return btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:new TextEncoder().encode(s),iterations:150000},k,256))));};
 const saved=()=>{try{return JSON.parse(localStorage.getItem(K));}catch(e){return null;}};
+el("style",".pin{position:fixed;inset:0;z-index:50;overflow:auto;display:flex;background:linear-gradient(160deg,#13263d,#1f5fa8);color:#fff;text-align:center}.pin>div{margin:auto;width:min(100%,360px);padding:20px;box-sizing:border-box}.dots{display:flex;justify-content:center;gap:14px}.dots i{width:22px;height:22px;border-radius:50%;border:2px solid #fff}.dots i.on{background:#fff}.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;direction:ltr}.keys button{height:74px;border:0;border-radius:22px;background:#fff;color:#13263d;font:inherit;font-size:28px;font-weight:700;box-shadow:0 4px 0 #0005}.keys button:active{transform:translateY(4px);box-shadow:none;background:#cfe2fa}.keys button:disabled{opacity:.4}.pin .lnk{margin-top:18px;background:none;border:1px solid #fff8;color:#fff;border-radius:12px;padding:10px 16px;font:inherit}",document.head);
 function pinScreen(mode){
  if(document.getElementById("pinbox"))return;
- const o=overlay();o.id="pinbox";const b=el("div",null,o);el("h2",mode==="set"?"رمز PIN جديد (4 أرقام على الأقل)":"اكتب رمز PIN",b);
- const i=el("input",null,b);i.type="password";i.inputMode="numeric";const m=el("p","",b);let bad=0;
- btn("تأكيد",async()=>{const s=saved();
-  if(mode==="set"){if(!/^\d{4,8}$/.test(i.value)){m.textContent="من 4 لـ 8 أرقام";return;}const salt=crypto.randomUUID();localStorage.setItem(K,JSON.stringify({s:salt,h:await hash(i.value,salt)}));o.remove();return;}
-  if(await hash(i.value,s.s)===s.h){if(mode==="off")localStorage.removeItem(K);o.remove();return;}
-  i.value="";m.textContent="الرمز غلط";if(++bad>=5){bad=0;i.disabled=true;setTimeout(()=>i.disabled=false,30000);m.textContent="استنى 30 ثانية";}},b);
- if(mode==="set"||mode==="off")btn("إلغاء",()=>o.remove(),b);
- else btn("نسيت الرمز؟ تسجيل خروج",()=>{logout();},b);
+ const o=el("div",null,document.body);o.id="pinbox";o.className="pin";o.dir="rtl";const b=el("div",null,o);
+ el("h2",mode==="set"?"رمز PIN جديد (4 أرقام على الأقل)":"اكتب رمز PIN",b);
+ const dots=el("div",null,b);dots.className="dots";const m=el("p","",b);m.setAttribute("role","alert");m.style.minHeight="26px";
+ const keys=el("div",null,b);keys.className="keys";let v="",bad=0,busy=false;
+ const paint=()=>{const n=mode==="set"?Math.max(4,v.length):((saved()||{}).l||Math.max(4,v.length));dots.textContent="";for(let i=0;i<n;i++)el("i",null,dots).className=i<v.length?"on":"";};
+ const lock=x=>[...keys.children].forEach(k=>k.disabled=x);
+ const ok=async()=>{if(busy)return;const s=saved();
+  if(v.length<4){m.textContent="من 4 لـ 8 أرقام";return;}busy=true;
+  try{if(mode==="set"){const salt=crypto.randomUUID();localStorage.setItem(K,JSON.stringify({s:salt,h:await hash(v,salt),l:v.length}));o.remove();return;}
+   if(await hash(v,s.s)===s.h){if(mode==="off")localStorage.removeItem(K);o.remove();return;}
+   v="";paint();m.textContent="الرمز غلط، حاول تاني";if(++bad>=5){bad=0;lock(true);setTimeout(()=>lock(false),30000);m.textContent="استنى 30 ثانية";}
+  }finally{busy=false;}};
+ const key=(t,f,label)=>{const k=el("button",t,keys);k.type="button";k.onclick=f;if(label)k.setAttribute("aria-label",label);return k;};
+ const num=d=>key(String(d),()=>{if(v.length<8){v+=d;m.textContent="";paint();}});
+ [1,2,3,4,5,6,7,8,9].forEach(num);
+ key("⌫",()=>{v=v.slice(0,-1);paint();},"حذف");num(0);key("✓",ok,"تأكيد").style.background="#f2c14e";
+ paint();
+ const link=(t,f)=>{const x=el("button",t,b);x.type="button";x.className="lnk";x.onclick=f;};
+ if(mode==="set"||mode==="off")link("إلغاء",()=>o.remove());else link("نسيت الرمز؟ تسجيل خروج",logout);
 }
 const bar=el("div",null,document.body);bar.style.textAlign="center";
 bar.id="fbar";btn("الأرشيف والتقارير",archive,bar).id="arch";
