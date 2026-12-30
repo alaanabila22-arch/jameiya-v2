@@ -13,12 +13,18 @@ async function archive(){
   if(!all.length){body.textContent="لا توجد مشتريات";return;}
   const name=id=>(people.find(p=>p.id===id)||{}).n||"—";
   const years=[...new Set(all.map(x=>x.d.slice(0,4)))].sort().reverse();
-  const sel=el("select",null,body);years.forEach(y=>el("option",y,sel));const list=el("div",null,body);
-  const draw=()=>{list.textContent="";const ms=[...Array(12)].map((_,i)=>all.filter(x=>x.d.startsWith(sel.value+"-"+String(i+1).padStart(2,"0"))));const max=Math.max(...ms.map(sum),1);
-   ms.forEach((m,i)=>{const d=el("details",null,list);el("summary",new Date(2000,i,1).toLocaleDateString("ar-EG",{month:"long"})+": "+(m.length?fmt(sum(m)):"بلا بيانات"),d);const bar=el("div",null,list);bar.className="xbar";bar.style.width=sum(m)/max*100+"%";
-    [...new Set(m.map(x=>x.p))].forEach(p=>el("b",name(p)+": "+fmt(sum(m.filter(x=>x.p===p))),el("div",null,d)));
-    [...new Set(m.map(x=>x.d.slice(0,10)))].sort().forEach(day=>{const dd=el("details",null,d);el("summary",day,dd);m.filter(x=>x.d.startsWith(day)).forEach(x=>el("div",(x.n||"مشتريات")+" | "+fmt(Number(x.a))+" | "+name(x.p),dd));});});};
-  sel.onchange=draw;draw();
+  const list=el("div",null,body),M=i=>new Date(2000,i,1).toLocaleDateString("ar-EG",{month:"long"});
+  const show=(y,m,d)=>{list.textContent="";if(y)btn("رجوع",()=>d?show(y,m):m?show(y):show(),list);
+   el("h3",[y,m&&M(m-1),d].filter(Boolean).join(" / ")||"السنين",list);
+   const g=el("div",null,list);g.style.cssText="display:grid;gap:8px;grid-template-columns:repeat("+(m?5:3)+",1fr)";
+   const sq=(t,sub,go)=>{const x=btn(t,go,g);x.style.cssText="min-height:68px;margin:0;padding:4px";el("div",sub,x).style.fontSize=".7rem";x.disabled=!sub;if(!sub)x.style.opacity=.45;};
+   const inx=p=>all.filter(x=>x.d.startsWith(p)),two=n=>String(n).padStart(2,"0");
+   if(!y)[...new Set(all.map(x=>x.d.slice(0,4)))].sort().forEach(v=>sq(v,fmt(sum(inx(v))),()=>show(v)));
+   else if(!m)for(let i=1;i<=12;i++){const a=inx(y+"-"+two(i));sq(M(i-1),a.length?fmt(sum(a)):"",()=>show(y,i));}
+   else if(!d){for(let i=1;i<=new Date(y,m,0).getDate();i++){const a=inx(y+"-"+two(m)+"-"+two(i));sq(String(i),a.length?fmt(sum(a)):"",()=>show(y,m,i));}
+    const a=inx(y+"-"+two(m));[...new Set(a.map(x=>x.p))].forEach(p=>el("p",name(p)+": "+fmt(sum(a.filter(x=>x.p===p))),list));}
+   else{g.remove();inx(y+"-"+two(m)+"-"+two(d)).forEach(x=>el("p",(x.n||"مشتريات")+" | "+fmt(Number(x.a))+" | "+name(x.p),list));}};
+  show();
  }catch(e){body.textContent="تعذر تحميل البيانات. اتأكد من الإنترنت وحاول تاني.";}
 }
 const K="jp_pin_"+code;
@@ -33,7 +39,7 @@ function pinScreen(mode){
   if(await hash(i.value,s.s)===s.h){if(mode==="off")localStorage.removeItem(K);o.remove();return;}
   i.value="";m.textContent="الرمز غلط";if(++bad>=5){bad=0;i.disabled=true;setTimeout(()=>i.disabled=false,30000);m.textContent="استنى 30 ثانية";}},b);
  if(mode==="set"||mode==="off")btn("إلغاء",()=>o.remove(),b);
- else btn("نسيت الرمز؟ تسجيل خروج",()=>{localStorage.removeItem(K);logout();},b);
+ else btn("نسيت الرمز؟ تسجيل خروج",()=>{logout();},b);
 }
 const bar=el("div",null,document.body);bar.style.textAlign="center";
 bar.id="fbar";btn("الأرشيف والتقارير",archive,bar).id="arch";

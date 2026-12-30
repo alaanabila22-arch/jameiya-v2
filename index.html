@@ -88,6 +88,7 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:500;padding:8px 2px}s
 :root[data-theme=dark]{--bg:#1a1411;--surface:#261e19;--ink:#f3ebdd;--muted:#b9a99b;--line:#3d3029;--accent:#9bbb9f;--on-accent:#17231a;--hero:#4b382e;--over:#ff8b7e;--over-bg:#3b1b17;--glow1:transparent;--glow2:transparent;--dot:transparent;color-scheme:dark}
 .card,.nav{border-radius:22px}
 #themeBtn{display:block;margin:12px auto;padding:10px 18px;border-radius:14px;border:1px solid var(--line);background:var(--surface)}
+#themeBtn{display:none}:root,:root[data-theme]{--hero:#155a44}
 </style>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("jp_theme")||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light")}catch(e){}</script>
 </head>
@@ -145,14 +146,14 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:500;padding:8px 2px}s
 </section>
 
 <section class="card" id="dinner">
-  <h2>اقتراحات عشاء اليوم <span id="dcnt"></span></h2>
+  <h2>اقتراح أكلة اليوم <span id="dcnt"></span></h2>
   <div class="win" id="dwin"></div>
   <ul class="list" id="dlist"></ul>
   <form id="df" class="dform">
-    <input type="text" id="dtxt" maxlength="40" placeholder="اقترح أكلة للعشاء" aria-label="اقتراح العشاء" required>
+    <input type="text" id="dtxt" maxlength="40" placeholder="اقترح أكلة اليوم" aria-label="اقتراح الأكلة" required>
     <button class="add" type="submit" style="margin:0;min-height:46px">اقترح</button>
   </form>
-  <p class="note">كل واحد يصوّت لاقتراح واحد بس في اليوم وتقدر تغيّر صوتك. الاقتراح اللي معاه أكتر أصوات هو عشاء النهارده. بيبدأ من جديد كل يوم.</p>
+  <p class="note">كل واحد يصوّت لاقتراح واحد بس في اليوم وتقدر تغيّر صوتك. الاقتراح اللي معاه أكتر أصوات هو أكلة النهارده. بيبدأ من جديد كل يوم.</p>
 </section>
 
 <form id="f" class="card">
@@ -272,16 +273,18 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:500;padding:8px 2px}s
   }catch(e){show("app");$("net").hidden=false;$("net").textContent="تعذر تحميل Firebase. اتأكد من الإنترنت وأعد فتح التطبيق.";return;}
   if(!user){
     show("join");const box=$("jbtn").closest(".screen")||$("jbtn").parentElement;
-    box.innerHTML='<div class="card" style="padding:18px"><h2>حساب السكن</h2><p><input id="au" placeholder="اسم مستخدم السكن (إنجليزي)" autocapitalize="none" autocomplete="username"></p><p><input id="ap" type="password" placeholder="كلمة المرور" autocomplete="current-password"></p><button type="button" id="ain">دخول</button> <button type="button" id="anew">إنشاء حساب سكن جديد</button><p id="amsg" role="alert"></p></div>';
+    const view=reg=>{box.innerHTML='<div style="min-height:85vh;display:flex;flex-direction:column;justify-content:center;gap:12px;text-align:center"><img src="./icon-192.png" alt="شعار التطبيق" width="104" height="104" style="align-self:center;border-radius:24px;margin-bottom:auto"><p><b>أهلاً بيك، يوم جديد وحساباته مرتبة 🌿</b></p><h2>'+(reg?"إنشاء حساب جديد":"حساب السكن")+'</h2><input id="au" placeholder="اسم مستخدم السكن (إنجليزي)" aria-label="اسم مستخدم السكن" autocapitalize="none" autocomplete="username"><input id="ap" type="password" placeholder="كلمة المرور" aria-label="كلمة المرور"><button class="add" type="button" id="ain">'+(reg?"إنشاء الحساب":"تسجيل الدخول")+'</button><button class="add sec" type="button" id="alt" style="margin-bottom:auto">'+(reg?"رجوع":"إنشاء حساب جديد")+'</button><p id="amsg" role="alert"></p></div>';
     const go=async make=>{const u=$("au").value.trim().toLowerCase(),p=$("ap").value,m=$("amsg");
       if(!/^[a-z0-9]{3,20}$/.test(u)||p.length<8){m.textContent="اسم المستخدم 3-20 حرف إنجليزي أو رقم، وكلمة المرور 8 خانات على الأقل.";return;}
-      $("ain").disabled=$("anew").disabled=true;m.textContent="جاري التحميل…";
+      $("ain").disabled=true;m.textContent="جاري التحميل…";
       try{await AU[make?"createUserWithEmailAndPassword":"signInWithEmailAndPassword"](auth,u+"@jameiya.local",p);location.reload();}
-      catch(e){m.textContent=e.code==="auth/email-already-in-use"?"الاسم ده مستخدم.":e.code==="auth/too-many-requests"?"محاولات كتير. استنى شوية.":"تعذر الدخول. اتأكد من الاسم وكلمة المرور والإنترنت.";$("ain").disabled=$("anew").disabled=false;}};
-    $("ain").onclick=()=>go(false);$("anew").onclick=()=>go(true);return;
+      catch(e){m.textContent=e.code==="auth/email-already-in-use"?"الاسم ده مستخدم.":e.code==="auth/too-many-requests"?"محاولات كتير. استنى شوية.":"تعذر الدخول. اتأكد من الاسم وكلمة المرور والإنترنت.";$("ain").disabled=false;}};
+    $("ain").onclick=()=>go(reg);$("alt").onclick=()=>view(!reg);};view(false);
+    return;
   }
   const code=user.uid;
-  const logout=async()=>{try{localStorage.removeItem(ME);}catch(e){}await AU.signOut(auth);location.reload();};
+  const logout=()=>{if($("lo"))return;const o=document.createElement("div");o.id="lo";o.style.cssText="position:fixed;inset:0;z-index:60;background:#0009;display:flex;align-items:center;justify-content:center;padding:24px";o.innerHTML='<div class="card" style="padding:18px;background:var(--surface);width:100%;max-width:360px"><h2>تأكيد تسجيل الخروج</h2><button class="add" type="button" id="ly">نعم، تسجيل الخروج</button><button class="add sec" type="button" id="ln">لا، إلغاء</button></div>';document.body.appendChild(o);$("ln").onclick=()=>o.remove();$("ly").onclick=leaveNow;};
+  const leaveNow=async()=>{try{localStorage.removeItem("jp_pin_"+code);localStorage.removeItem("jp_tab");localStorage.removeItem(ME);}catch(e){}await AU.signOut(auth);location.reload();};
   import("./features.js").then(m=>m.extras({F,db,code,logout}));
   const verify=p=>AU.reauthenticateWithCredential(user,AU.EmailAuthProvider.credential(user.email,p));
   const ref=(k,id)=>F.doc(db,"groups",code,k,id);
@@ -299,7 +302,7 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:500;padding:8px 2px}s
   if(navigator.share)$("shareBtn").hidden=false;
   $("shareBtn").onclick=()=>navigator.share({title:"جمعية السكن",text:"انضم لمجموعة جمعية السكن",url:link}).then(()=>logAct("شارك رابط الدعوة")).catch(()=>{});
   $("copyBtn").onclick=()=>{(navigator.clipboard?navigator.clipboard.writeText(link):Promise.reject()).then(()=>{toast("تم نسخ الرابط.");logAct("نسخ رابط الدعوة");}).catch(()=>{$("link").select();toast("انسخ الرابط من الخانة يدويا.");});};
-  const lv=$("leave");lv.onclick=()=>{if(lv.dataset.a){logout();}else{lv.dataset.a="1";lv.textContent="تأكيد الخروج؟ (البيانات تفضل محفوظة للمجموعة)";setTimeout(()=>{lv.dataset.a="";lv.textContent="الخروج من المجموعة";},4000);}};
+  const lv=$("leave");lv.onclick=logout;
 
   function toast(m,c){const t=$("toast");t.textContent="";t.appendChild(el("div","toast"+(c?" "+c:""),m));clearTimeout(tt);tt=setTimeout(()=>{t.textContent="";},5000);}
   const fail=()=>toast("تعذر الحفظ. اتأكد من الاتصال وجرّب تاني.","over");
@@ -375,7 +378,7 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:500;padding:8px 2px}s
     dinU1=F.onSnapshot(F.query(colr("dinner"),F.where("day","==",d)),s=>{S.din=s.docs.map(x=>({...x.data(),id:x.id}));S.dinErr=false;render();},()=>{S.dinErr=true;render();});
     dinU2=F.onSnapshot(F.query(colr("dvotes"),F.where("day","==",d)),s=>{S.dv=s.docs.map(x=>({...x.data(),id:x.id}));render();},()=>{S.dinErr=true;render();});
   }
-  function vote(x){const w=needWho();if(!w)return;const day=ymd(now),id=day+"_"+w.id,mine=S.dv.find(v=>v.p===w.id);if(mine&&mine.s===x.id){rm("dvotes",{id});logAct("شال صوته من اقتراح العشاء: "+x.t);}else{put("dvotes",{id,day,p:w.id,s:x.id});const old=mine?S.din.find(d=>d.id===mine.s):null;logAct(old?"غيّر صوته للعشاء من "+old.t+" إلى "+x.t:"صوّت للعشاء: "+x.t);}}
+  function vote(x){const w=needWho();if(!w)return;const day=ymd(now),id=day+"_"+w.id,mine=S.dv.find(v=>v.p===w.id);if(mine&&mine.s===x.id){rm("dvotes",{id});logAct("شال صوته من اقتراح الأكلة: "+x.t);}else{put("dvotes",{id,day,p:w.id,s:x.id});const old=mine?S.din.find(d=>d.id===mine.s):null;logAct(old?"غيّر صوته للعشاء من "+old.t+" إلى "+x.t:"صوّت للعشاء: "+x.t);}}
   $("df").addEventListener("submit",ev=>{ev.preventDefault();const t=$("dtxt").value.trim();if(!t)return;const w=needWho();if(!w)return;put("dinner",{id:"d"+Date.now()+Math.floor(Math.random()*1000),day:ymd(now),t,by:w.id,bn:w.n});logAct("اقترح للعشاء: "+t);$("dtxt").value="";});
 
   /* ---- monthly report ---- */
@@ -551,7 +554,7 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:500;padding:8px 2px}s
       m.append(el("div","n",(top>0&&lead.includes(x)?"🏆 ":"")+x.t),el("div","c","اقترحه: "+(x.bn||"—")+(vt[x.id]?" • صوّت: "+vt[x.id].join("، "):"")));
       const bar=el("div","bar"),fi=el("i");fi.style.width=(top?Math.round(x.c/top*100):0)+"%";bar.appendChild(fi);m.appendChild(bar);
       li.append(m,el("span","cnt",String(x.c)),vb);
-      if(me&&x.by===me){const d=el("button","del","×");d.type="button";d.setAttribute("aria-label","احذف اقتراحك");arm(d,()=>{rm("dinner",x);logAct("حذف اقتراح العشاء: "+x.t);});li.appendChild(d);}
+      if(me&&x.by===me){const d=el("button","del","×");d.type="button";d.setAttribute("aria-label","احذف اقتراحك");arm(d,()=>{rm("dinner",x);logAct("حذف اقتراح الأكلة: "+x.t);});li.appendChild(d);}
       dl.appendChild(li);
     });
 
