@@ -23,7 +23,7 @@ async function archive(){
    else if(!m)for(let i=1;i<=12;i++){const a=inx(y+"-"+two(i));sq(M(i-1),a.length?fmt(sum(a)):"",()=>show(y,i));}
    else if(!d){for(let i=1;i<=new Date(y,m,0).getDate();i++){const a=inx(y+"-"+two(m)+"-"+two(i));sq(String(i),a.length?fmt(sum(a)):"",()=>show(y,m,i));}
     const a=inx(y+"-"+two(m));[...new Set(a.map(x=>x.p))].forEach(p=>el("p",name(p)+": "+fmt(sum(a.filter(x=>x.p===p))),list));}
-   else{g.remove();inx(y+"-"+two(m)+"-"+two(d)).forEach(x=>el("p",(x.n||"مشتريات")+" | "+fmt(Number(x.a))+" | "+name(x.p),list));}};
+   else{g.remove();inx(y+"-"+two(m)+"-"+two(d)).forEach(x=>el("p",(x.n||"مشتريات")+" | "+fmt(Number(x.a))+" | دفعها "+name(x.p)+(x.rec?" • سجلها "+name(x.rec):""),list));}};
   show();
  }catch(e){body.textContent="تعذر تحميل البيانات. اتأكد من الإنترنت وحاول تاني.";}
 }

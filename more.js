@@ -3,12 +3,12 @@ const el=(t,x,p)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;
 const btn=(x,f,p)=>{const b=el("button",x,p);b.type="button";b.className="xb";b.onclick=f;return b;};
 const over=()=>{const o=el("div",null,document.body);o.className="xo";o.dir="rtl";return el("div",null,o);};
 const col=k=>F.collection(db,"groups",code,k);
-F.setDoc(F.doc(db,"households",code),{name:user.email.split("@")[0],last:Date.now()},{merge:true}).catch(()=>{});
+F.setDoc(F.doc(db,"households",code),{name:window.homeName||user.email.split("@")[0],last:Date.now()},{merge:true}).catch(()=>{});
 /* الاسم الأول والأخير إجباري */
 const ok=n=>/^\p{L}{2,20}(\s+\p{L}{2,20})+$/u.test(n.trim());
 F.getDocs(col("people")).then(s=>{const ps=s.docs.map(d=>({...d.data(),id:d.id}));if(ps.some(p=>p.id===me&&ok(p.n||"")))return;
  const b=over(),done=id=>{localStorage.setItem(ME,id);location.reload();};
- el("h2","حساب السكن: "+user.email.split("@")[0],b);el("p","اسمك الشخصي بيحدد مين قام بالعملية",b);
+ el("h2","حساب السكن: "+(window.homeName||user.email.split("@")[0]),b);el("p","اسمك الشخصي بيحدد مين قام بالعملية",b);
  ps.filter(p=>ok(p.n||"")).forEach(p=>btn(p.n,()=>done(p.id),b));
  const a=el("input",null,b),z=el("input",null,b),m=el("p","",b);a.placeholder="الاسم الأول";z.placeholder="الاسم الأخير";
  btn("متابعة",async()=>{const n=a.value.trim()+" "+z.value.trim();if(!a.value.trim()||!z.value.trim()||!ok(n)){m.textContent="اكتب الاسم الأول والأخير بحروف فقط";return;}

@@ -1,13 +1,42 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    function signed() { return request.auth != null; }
+    function signed() { return request.auth != null && (request.auth.token.email_verified == true || request.auth.token.email.matches('.*@jameiya[.]local')); }
+    function path(p) { return /databases/$(database)/documents/$(p); }
     function admin() { return signed() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
-    function owner(uid) { return signed() && request.auth.uid == uid && !exists(/databases/$(database)/documents/blocked/$(uid)); }
-    match /groups/{uid}/{document=**} { allow read: if owner(uid) || admin(); allow write: if owner(uid); }
-    match /households/{uid} { allow read: if admin(); allow create, update: if owner(uid) && request.resource.data.keys().hasOnly(['name','last']); }
-    match /blocked/{uid} { allow read, write: if admin(); }
-    match /feedback/{id} { allow create: if signed() && request.resource.data.uid == request.auth.uid && request.resource.data.text is string && request.resource.data.text.size() <= 500; allow read: if admin(); }
+    function open(g) { return signed() && !exists(/databases/$(database)/documents/blocked/$(g)); }
+    function member(g) { return open(g) && (request.auth.uid == g || exists(/databases/$(database)/documents/groups/$(g)/members/$(request.auth.uid))); }
+    function boss(g) { return open(g) && (request.auth.uid == g || get(/databases/$(database)/documents/groups/$(g)/members/$(request.auth.uid)).data.role == 'admin'); }
+    function owns(g, u) { return exists(/databases/$(database)/documents/homes/$(g)) && get(/databases/$(database)/documents/homes/$(g)).data.owner == u; }
+    match /groups/{g} { allow read, write: if member(g); }
+    match /groups/{g}/members/{u} {
+      allow get: if signed() && (request.auth.uid == u || member(g));
+      allow list: if member(g) || admin();
+      allow create: if open(g) && request.auth.uid == u && (
+        (request.resource.data.role == 'admin' && getAfter(/databases/$(database)/documents/homes/$(g)).data.owner == u && !exists(/databases/$(database)/documents/homes/$(g))) ||
+        (request.resource.data.role == 'member' && !('pid' in request.resource.data) && get(/databases/$(database)/documents/invites/$(request.resource.data.inv)).data.gid == g && get(/databases/$(database)/documents/invites/$(request.resource.data.inv)).data.exp > request.time.toMillis()));
+      allow update: if boss(g) && !owns(g, u) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['role','pid']);
+      allow delete: if (request.auth.uid == u || boss(g)) && !owns(g, u);
+    }
+    match /groups/{g}/log/{id} { allow read: if member(g) || admin(); allow create: if member(g); }
+    match /groups/{g}/{col}/{rest=**} {
+      allow read: if col != 'members' && col != 'log' && (member(g) || admin());
+      allow write: if col != 'members' && col != 'log' && member(g);
+    }
+    match /homes/{g} {
+      allow get: if member(g) || admin();
+      allow create: if signed() && request.resource.data.owner == request.auth.uid && !exists(/databases/$(database)/documents/households/$(g));
+      allow update: if signed() && resource.data.owner == request.auth.uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['owner']) && get(/databases/$(database)/documents/groups/$(g)/members/$(request.resource.data.owner)).data.role == 'admin';
+    }
+    match /invites/{k} {
+      allow get: if signed();
+      allow list, delete: if boss(resource.data.gid);
+      allow create: if boss(request.resource.data.gid);
+    }
+    match /users/{u} { allow read, write: if request.auth != null && request.auth.uid == u; }
+    match /households/{g} { allow read: if admin(); allow create, update: if member(g) && request.resource.data.keys().hasOnly(['name','last']); }
+    match /blocked/{g} { allow read, write: if admin(); }
+    match /feedback/{id} { allow create: if signed() && request.resource.data.text is string && request.resource.data.text.size() <= 500; allow read: if admin(); }
     match /audit/{id} { allow read: if admin(); allow create: if admin() && request.resource.data.by == request.auth.token.email; }
   }
 }

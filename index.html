@@ -273,19 +273,24 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:500;padding:8px 2px}s
   }catch(e){show("app");$("net").hidden=false;$("net").textContent="تعذر تحميل Firebase. اتأكد من الإنترنت وأعد فتح التطبيق.";return;}
   if(!user){
     show("join");const box=$("jbtn").closest(".screen")||$("jbtn").parentElement;
-    const view=reg=>{box.innerHTML='<div style="min-height:85vh;display:flex;flex-direction:column;justify-content:center;gap:12px;text-align:center"><img src="./icon-192.png" alt="شعار التطبيق" width="104" height="104" style="align-self:center;border-radius:24px;margin-bottom:auto"><p><b>أهلاً بيك، يوم جديد وحساباته مرتبة 🌿</b></p><h2>'+(reg?"إنشاء حساب جديد":"حساب السكن")+'</h2><input id="au" placeholder="اسم مستخدم السكن (إنجليزي)" aria-label="اسم مستخدم السكن" autocapitalize="none" autocomplete="username"><input id="ap" type="password" placeholder="كلمة المرور" aria-label="كلمة المرور"><button class="add" type="button" id="ain">'+(reg?"إنشاء الحساب":"تسجيل الدخول")+'</button><button class="add sec" type="button" id="alt" style="margin-bottom:auto">'+(reg?"رجوع":"إنشاء حساب جديد")+'</button><p id="amsg" role="alert"></p></div>';
+    const view=reg=>{box.innerHTML='<div style="min-height:85vh;display:flex;flex-direction:column;justify-content:center;gap:12px;text-align:center"><img src="./icon-192.png" alt="شعار التطبيق" width="104" height="104" style="align-self:center;border-radius:24px;margin-bottom:auto"><p><b>أهلاً بيك، يوم جديد وحساباته مرتبة 🌿</b></p><h2>'+(reg?"إنشاء حساب جديد":"حساب السكن")+'</h2><input id="au" placeholder="'+(reg?"البريد الإلكتروني":"البريد أو اسم مستخدم السكن")+'" aria-label="البريد" autocapitalize="none" autocomplete="username">'+(reg?'<input id="af" placeholder="الاسم الأول" aria-label="الاسم الأول"><input id="al" placeholder="الاسم الأخير" aria-label="الاسم الأخير">':"")+'<input id="ap" type="password" placeholder="كلمة المرور" aria-label="كلمة المرور"><button class="add" type="button" id="ain">'+(reg?"إنشاء الحساب":"تسجيل الدخول")+'</button><button class="add sec" type="button" id="alt" style="margin-bottom:auto">'+(reg?"رجوع":"إنشاء حساب جديد")+'</button><p id="amsg" role="alert"></p></div>';
     const go=async make=>{const u=$("au").value.trim().toLowerCase(),p=$("ap").value,m=$("amsg");
-      if(!/^[a-z0-9]{3,20}$/.test(u)||p.length<8){m.textContent="اسم المستخدم 3-20 حرف إنجليزي أو رقم، وكلمة المرور 8 خانات على الأقل.";return;}
+      const mail=u.includes("@"),f=make?$("af").value.trim():"",l=make?$("al").value.trim():"";
+      if((make?!mail||!f||!l:!u)||p.length<8){m.textContent="اكتب بيانات صحيحة، وكلمة المرور 8 خانات على الأقل.";return;}
       $("ain").disabled=true;m.textContent="جاري التحميل…";
-      try{await AU[make?"createUserWithEmailAndPassword":"signInWithEmailAndPassword"](auth,u+"@jameiya.local",p);location.reload();}
+      try{const r=await AU[make?"createUserWithEmailAndPassword":"signInWithEmailAndPassword"](auth,mail?u:u+"@jameiya.local",p);if(make){await AU.updateProfile(r.user,{displayName:f+" "+l});await AU.sendEmailVerification(r.user);}location.reload();}
       catch(e){m.textContent=e.code==="auth/email-already-in-use"?"الاسم ده مستخدم.":e.code==="auth/too-many-requests"?"محاولات كتير. استنى شوية.":"تعذر الدخول. اتأكد من الاسم وكلمة المرور والإنترنت.";$("ain").disabled=false;}};
-    $("ain").onclick=()=>go(reg);$("alt").onclick=()=>view(!reg);};view(false);
+    $("ain").onclick=()=>go(reg);$("alt").onclick=()=>view(!reg);if(!reg){const x=document.createElement("button");x.type="button";x.className="add sec";x.textContent="نسيت كلمة المرور؟";x.onclick=async()=>{const u=$("au").value.trim();if(!u.includes("@")){$("amsg").textContent="اكتب بريدك الأول.";return;}try{await AU.sendPasswordResetEmail(auth,u);}catch(e){}$("amsg").textContent="لو البريد مسجل هيوصلك رابط.";};$("amsg").before(x);}};view(false);
     return;
   }
-  const code=user.uid;
+  const legacy=user.email.endsWith("@jameiya.local");
+  if(!legacy&&!user.emailVerified){show("join");const box=$("join");box.innerHTML='<div class="card"><h2>أكد بريدك</h2><p>بعتنالك رابط تأكيد. افتحه وارجع اضغط «تم».</p><button type="button" class="add" id="vok">تم</button><button type="button" class="add sec" id="vre">إرسال الرابط تاني</button></div>';
+    $("vok").onclick=async()=>{await user.reload();await user.getIdToken(true);location.reload();};$("vre").onclick=()=>AU.sendEmailVerification(user).catch(()=>{});return;}
+  const H=await import("./homes.js");let code=user.uid;
+  if(!legacy){const out=async()=>{await AU.signOut(auth);location.reload();};try{code=await H.pick({F,db,user,box:$("join"),show,logout:out});}catch(e){show("app");$("net").hidden=false;$("net").textContent="تعذر تحميل حسابك. اتأكد من الإنترنت.";return;}if(!code)return;}
   const logout=()=>{if($("lo"))return;const o=document.createElement("div");o.id="lo";o.style.cssText="position:fixed;inset:0;z-index:60;background:#0009;display:flex;align-items:center;justify-content:center;padding:24px";o.innerHTML='<div class="card" style="padding:18px;background:var(--surface);width:100%;max-width:360px"><h2>تأكيد تسجيل الخروج</h2><button class="add" type="button" id="ly">نعم، تسجيل الخروج</button><button class="add sec" type="button" id="ln">لا، إلغاء</button></div>';document.body.appendChild(o);$("ln").onclick=()=>o.remove();$("ly").onclick=leaveNow;};
   const leaveNow=async()=>{try{localStorage.removeItem("jp_pin_"+code);localStorage.removeItem("jp_tab");localStorage.removeItem(ME);}catch(e){}await AU.signOut(auth);location.reload();};
-  import("./features.js").then(m=>m.extras({F,db,code,logout}));
+  import("./features.js").then(m=>{m.extras({F,db,code,logout});H.panel({F,db,user,code,logout,AU});});
   const verify=p=>AU.reauthenticateWithCredential(user,AU.EmailAuthProvider.credential(user.email,p));
   const ref=(k,id)=>F.doc(db,"groups",code,k,id);
   const colr=k=>F.collection(db,"groups",code,k);
@@ -298,7 +303,7 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:500;padding:8px 2px}s
   let now=new Date(),CUR=mk(now),VM=CUR,editing=null,dirty=false,lastKey="",tt,loaded=false,pending=false;
   show("app");
   const link=location.origin+location.pathname;
-  $("link").value=link;$("linkA").href=link;$("codeShow").value=user.email.split("@")[0];
+  $("link").value=link;$("linkA").href=link;$("codeShow").value=(window.homeName||user.email.split("@")[0]);
   if(navigator.share)$("shareBtn").hidden=false;
   $("shareBtn").onclick=()=>navigator.share({title:"جمعية السكن",text:"انضم لمجموعة جمعية السكن",url:link}).then(()=>logAct("شارك رابط الدعوة")).catch(()=>{});
   $("copyBtn").onclick=()=>{(navigator.clipboard?navigator.clipboard.writeText(link):Promise.reject()).then(()=>{toast("تم نسخ الرابط.");logAct("نسخ رابط الدعوة");}).catch(()=>{$("link").select();toast("انسخ الرابط من الخانة يدويا.");});};
@@ -331,7 +336,7 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:500;padding:8px 2px}s
     const a=parseFloat($("amt").value),p=$("pp").value;if(!(a>0)||!p){$("amt").focus();return;}
     if(!gate())return;
     const was=!!editing,e={id:editing?editing.id:"e"+Date.now()+Math.floor(Math.random()*1000),p,a,n:$("note").value.trim(),d:(dirty&&$("dt").value)?$("dt").value:iso(new Date())};
-    e.c=S.cur;put("ent",e);logAct(was?"عدّل مشتريات "+nmOf(e.p)+": "+fmt(editing.a)+" ← "+fmt(a)+" "+S.cur:"أضاف مشتريات "+fmt(a)+" "+S.cur+" — اشتراها "+nmOf(e.p)+(e.n?" ("+e.n+")":""));endEdit();const k=e.d.slice(0,7);if(k<=CUR)VM=k;dayOpen[e.d.slice(0,10)]=true;
+    e.c=S.cur;e.rec=(editing&&editing.rec)||me;put("ent",e);logAct(was?"عدّل مشتريات "+nmOf(e.p)+": "+fmt(editing.a)+" ← "+fmt(a)+" "+S.cur:"أضاف مشتريات "+fmt(a)+" "+S.cur+" — اشتراها "+nmOf(e.p)+(e.n?" ("+e.n+")":""));endEdit();const k=e.d.slice(0,7);if(k<=CUR)VM=k;dayOpen[e.d.slice(0,10)]=true;
     $("amt").value="";$("note").value="";render();$("amt").focus();
     toast(was?"تم حفظ التعديل.":"تم تسجيل "+fmt(a)+" "+S.cur+".");
   });
@@ -348,9 +353,9 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:500;padding:8px 2px}s
   const gone={};
   function purge(){} /* لا يوجد حذف تلقائي */
   function needWho(){const w=S.people.find(p=>p.id===me);if(w)return w;$("invd").open=true;$("whoNote").textContent="اختار اسمك هنا الأول، وبعدين ارجع احذف.";$("who").scrollIntoView({behavior:"smooth",block:"center"});$("who").focus();return null;}
-  const tdoc=(e,w)=>{const per=S.people.find(p=>p.id===e.p);return {id:e.id,p:e.p,pn:per?per.n:"",a:e.a,c:e.c||"ج.م",n:e.n||"",d:e.d,by:w.id,bn:w.n,at:Date.now()};};
+  const tdoc=(e,w)=>{const per=S.people.find(p=>p.id===e.p);return {id:e.id,p:e.p,pn:per?per.n:"",a:e.a,c:e.c||"ج.م",rec:e.rec||"",n:e.n||"",d:e.d,by:w.id,bn:w.n,at:Date.now()};};
   function trashEntry(e){const w=needWho();if(!w)return;commitOps([{r:ref("trash",e.id),d:tdoc(e,w)},{r:ref("ent",e.id)}]).then(()=>logAct("حذف مشتريات "+fmt(e.a)+" "+S.cur+" (اشتراها "+nmOf(e.p)+")")).catch(fail);}
-  function restore(x){const ops=[];if(!S.people.some(p=>p.id===x.p)){const mx=S.people.reduce((m,p)=>Math.max(m,p.o||0),0);ops.push({r:ref("people",x.p),d:{id:x.p,n:x.pn||"شخص محذوف",o:mx+1}});}ops.push({r:ref("ent",x.id),d:{id:x.id,p:x.p,a:x.a,c:x.c||"ج.م",n:x.n||"",d:x.d}},{r:ref("trash",x.id)});commitOps(ops).then(()=>{toast("تم الاسترجاع.");logAct("استرجع مشتريات "+fmt(x.a)+" "+S.cur+" (اشتراها "+(x.pn||"—")+")");}).catch(fail);}
+  function restore(x){const ops=[];if(!S.people.some(p=>p.id===x.p)){const mx=S.people.reduce((m,p)=>Math.max(m,p.o||0),0);ops.push({r:ref("people",x.p),d:{id:x.p,n:x.pn||"شخص محذوف",o:mx+1}});}ops.push({r:ref("ent",x.id),d:{id:x.id,p:x.p,a:x.a,c:x.c||"ج.م",rec:x.rec||"",n:x.n||"",d:x.d}},{r:ref("trash",x.id)});commitOps(ops).then(()=>{toast("تم الاسترجاع.");logAct("استرجع مشتريات "+fmt(x.a)+" "+S.cur+" (اشتراها "+(x.pn||"—")+")");}).catch(fail);}
   async function delPerson(p){const w=needWho();if(!w)return;try{const snap=await F.getDocs(F.query(colr("ent"),F.where("p","==",p.id)));const ops=[];let c=0;snap.docs.forEach(d=>{const e={...d.data(),id:d.id};if(e.a>0&&e.d){ops.push({r:ref("trash",e.id),d:tdoc(e,w)},{r:ref("ent",e.id)});c++;}else ops.push({r:ref("ent",e.id)});});ops.push({r:ref("people",p.id)});await commitOps(ops);logAct("حذف الشخص "+p.n+(c?" (ومشترياته راحت للسلة)":""));}catch(err){fail();}}
   $("who").onchange=()=>{me=$("who").value;try{localStorage.setItem(ME,me);}catch(e){}$("whoNote").textContent=me?"تمام، اسمك اتسجل على الجهاز ده.":"";render();};
   /* ---- helpers ---- */
