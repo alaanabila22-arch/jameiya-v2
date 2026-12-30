@@ -161,7 +161,7 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:500;padding:8px 2px}s
   <div class="g2">
     <label class="f full">مين اللي جاب؟<select id="pp" required></select></label>
     <label class="f full">المبلغ<input type="number" id="amt" inputmode="decimal" min="0.01" step="any" required placeholder="0"></label>
-    <label class="f">جاب إيه (اختياري)<input type="text" id="note" maxlength="80" placeholder="مثال: غدا"></label>
+    <label class="f">جاب إيه <span style="color:var(--over)">* إلزامي</span><input type="text" id="note" maxlength="80" required aria-required="true" placeholder="مثال: غدا"><span id="noteErr" role="alert" style="color:var(--over)"></span></label>
     <label class="f">اليوم والساعة<input type="datetime-local" id="dt" required></label>
   </div>
   <button class="add" id="addBtn" type="submit">سجّل</button>
@@ -338,6 +338,7 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:500;padding:8px 2px}s
     ev.preventDefault();
     const a=parseFloat($("amt").value),p=$("pp").value;if(!(a>0)||!p){$("amt").focus();return;}
     if(!gate())return;
+    if(!$("note").value.trim()){$("noteErr").textContent="اكتب جاب إيه قبل الحفظ.";$("note").focus();return;}$("noteErr").textContent="";
     const was=!!editing,e={id:editing?editing.id:"e"+Date.now()+Math.floor(Math.random()*1000),p,a,n:$("note").value.trim(),d:(dirty&&$("dt").value)?$("dt").value:iso(new Date())};
     e.c=S.cur;e.rec=(editing&&editing.rec)||me;put("ent",e);logAct(was?"عدّل مشتريات "+nmOf(e.p)+": "+fmt(editing.a)+" ← "+fmt(a)+" "+S.cur:"أضاف مشتريات "+fmt(a)+" "+S.cur+" — اشتراها "+nmOf(e.p)+(e.n?" ("+e.n+")":""));endEdit();const k=e.d.slice(0,7);if(k<=CUR)VM=k;dayOpen[e.d.slice(0,10)]=true;
     $("amt").value="";$("note").value="";render();$("amt").focus();

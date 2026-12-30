@@ -63,6 +63,7 @@ const row=(t,go)=>{const b=btn("",go,mine);b.className="card setrow";el("span",t
 row("تعيين / تغيير PIN",()=>{if(saved()){pinScreen("change");const w=setInterval(()=>{if(!document.getElementById("pinbox")){clearInterval(w);pinScreen("set");}},200);}else pinScreen("set");});
 row("إيقاف القفل",()=>saved()&&confirm("متأكد إنك عايز توقف قفل PIN؟")&&pinScreen("off"));
 row("تسجيل خروج",logout);
+const pins=el("div");pins.style.cssText="display:grid;grid-template-columns:1fr 1fr;gap:10px";const two=[...mine.querySelectorAll(".setrow")].slice(0,2);mine.insertBefore(pins,two[0]);two.forEach(x=>{x.style.margin="14px 0 0";pins.appendChild(x);});
 if(saved())pinScreen("open");
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&saved())pinScreen("open");});
 }

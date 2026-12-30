@@ -48,7 +48,7 @@ export function panel({F,db,user,code,logout,AU}){
    if(uid!==owner)btn("مغادرة السكن",async()=>{if(!confirm("هتفقد الوصول، وسجلاتك هتفضل محفوظة. متأكد؟"))return;await F.deleteDoc(F.doc(db,"groups",code,"members",uid));await F.updateDoc(F.doc(db,"users",uid),{["groups."+code]:F.deleteField(),active:""});location.reload();},c,true);}
  };
  const mine=document.getElementById("mine"),pc=el("div");pc.className="card";mine.querySelector("h2").after(pc);
- el("b",legacy?"حساب السكن المشترك":(user.displayName||""),pc);el("p",legacy?user.email.split("@")[0]:user.email,pc);
+ el("p","اسم المستخدم : "+(legacy?user.email.split("@")[0]:(user.displayName||"")),pc);if(!legacy)el("p","البريد الالكتروني : "+user.email,pc);
  el("b","تغيير كلمة المرور",pc);if(legacy)el("p","ده حساب مشترك: الباسورد الجديد لازم يوصل لكل اللي بيستخدمه.",pc);
  const [op,np,np2]=["كلمة المرور الحالية","كلمة المرور الجديدة (8 على الأقل)","تأكيد كلمة المرور الجديدة"].map(t=>{const i=inp(t,pc);i.type="password";i.style.cssText="display:block;width:100%;box-sizing:border-box;margin:8px 0;padding:12px";return i;});
  const msg=el("p","",pc);msg.setAttribute("role","alert");
