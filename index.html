@@ -121,7 +121,7 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:500;padding:8px 2px}s
 <div class="net" id="net" hidden></div>
 <div class="nav">
   <button id="prev" type="button" aria-label="الشهر السابق">›</button>
-  <div class="ttl"><b id="mname"></b><small id="mrange"></small></div>
+  <div class="ttl"><b id="mname"></b><b id="mname2"></b><small id="mrange"></small></div>
   <button id="next" type="button" aria-label="الشهر التالي">‹</button>
 </div>
 
@@ -476,7 +476,7 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:500;padding:8px 2px}s
     subEnt();subDin();
     const P=S.people.slice().sort((a,b)=>(a.o||0)-(b.o||0)),n=P.length,cur=S.cur;
     const Lm=S.ent.filter(e=>e.d.slice(0,7)===VM),tot=sum(Lm),share=n?tot/n:0;
-    $("mname").textContent=VM===CUR?fdate(now):mname(VM);$("mrange").textContent=rng(VM);$("next").disabled=VM>=CUR;
+    $("mname").textContent=VM===CUR?fdate(now):mname(VM);{const [y,mo]=VM.split("-").map(Number),f=d=>d.toLocaleDateString("ar-EG",{weekday:"long"})+" "+String(d.getDate()).padStart(2,"0")+"-"+String(mo).padStart(2,"0")+"-"+y;$("mrange").textContent=f(new Date(y,mo-1,1))+" الي "+f(new Date(y,mo,0));}$("mname2").textContent=mname(VM);$("next").disabled=VM>=CUR;
     const money=(id,v)=>{const e=$(id);e.textContent=fmt(v);e.appendChild(el("small",0," "+cur));};
     money("tot",tot);money("share",share);$("np").textContent=n;
     const idx={},nm={};P.forEach((p,i)=>{idx[p.id]=i;nm[p.id]=p.n;});

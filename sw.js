@@ -1,6 +1,6 @@
 /* جمعية السكن - service worker
    بيجيب آخر نسخة من الموقع كل مرة والنت شغال، ولو مفيش نت بيستخدم آخر نسخة محفوظة. */
-const CACHE = "jameiya-dev-v7";
+const CACHE = "jameiya-dev-v8";
 const INDEX = new Request("./index.html");
 
 self.addEventListener("install", () => {
