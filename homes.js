@@ -39,13 +39,20 @@ export function panel({F,db,user,code,logout,AU}){
    el("p","استرجاع نسخة (بيضيف ويحدّث، ومش بيمسح):",c);const file=el("input",null,c);file.type="file";file.accept=".json";
    file.onchange=async()=>{try{const o=JSON.parse(await file.files[0].text());if(o.code!==code){alert("النسخة دي لسكن تاني.");return;}if(!confirm("استرجاع النسخة؟"))return;
     for(const k of ["people","ent","trash"])for(const x of o[k]||[])await F.setDoc(F.doc(db,"groups",code,k,x.id),x);alert("تم الاسترجاع");}catch(e){alert("تعذر الاسترجاع. راجع الملف والإنترنت.");}};}
-  const op=inp("كلمة المرور الحالية",c),np=inp("كلمة المرور الجديدة (8 على الأقل)",c);op.type=np.type="password";
-  btn("تغيير كلمة المرور وخروج الأجهزة التانية",async()=>{if(np.value.length<8){alert("8 خانات على الأقل");return;}await AU.reauthenticateWithCredential(user,AU.EmailAuthProvider.credential(user.email,op.value));await AU.updatePassword(user,np.value);op.value=np.value="";alert("اتغيرت. الأجهزة التانية هتخرج خلال ساعة تقريبا.");},c,true);
   if(admin){const out=inp("رمز الدعوة",c);out.readOnly=true;
+   btn("نسخ النص",async()=>{if(!out.value){alert("اعمل دعوة جديدة الأول.");return;}const t="انضم لسكن «"+(window.homeName||user.email.split("@")[0])+"» في تطبيق جمعية السكن\n"+location.origin+location.pathname+"\nرمز الدعوة: "+out.value;
+    try{await navigator.clipboard.writeText(t);alert("تم النسخ");}catch(e){prompt("تعذر النسخ التلقائي. انسخ النص من هنا:",t);}},c,true);
    btn("دعوة جديدة (صالحة 7 أيام)",async()=>{const k=crypto.randomUUID().replaceAll("-","").slice(0,16);await F.setDoc(F.doc(db,"invites",k),{gid:code,name:window.homeName||user.email.split("@")[0],exp:Date.now()+6048e5});out.value=k;},c);
    btn("إلغاء كل الدعوات",async()=>{const s=await F.getDocs(F.query(F.collection(db,"invites"),F.where("gid","==",code)));await Promise.all(s.docs.map(d=>F.deleteDoc(d.ref)));out.value="";alert("اتلغت");},c,true);}
-  if(!legacy){btn("تبديل أو إضافة سكن",async()=>{await F.setDoc(F.doc(db,"users",uid),{active:""},{merge:true});location.reload();},c,true);
+  if(!legacy){
    if(uid!==owner)btn("مغادرة السكن",async()=>{if(!confirm("هتفقد الوصول، وسجلاتك هتفضل محفوظة. متأكد؟"))return;await F.deleteDoc(F.doc(db,"groups",code,"members",uid));await F.updateDoc(F.doc(db,"users",uid),{["groups."+code]:F.deleteField(),active:""});location.reload();},c,true);}
  };
+ const mine=document.getElementById("mine"),pc=el("div");pc.className="card";mine.querySelector("h2").after(pc);
+ el("b",legacy?"حساب السكن المشترك":(user.displayName||""),pc);el("p",legacy?user.email.split("@")[0]:user.email,pc);
+ el("b","تغيير كلمة المرور",pc);if(legacy)el("p","ده حساب مشترك: الباسورد الجديد لازم يوصل لكل اللي بيستخدمه.",pc);
+ const [op,np,np2]=["كلمة المرور الحالية","كلمة المرور الجديدة (8 على الأقل)","تأكيد كلمة المرور الجديدة"].map(t=>{const i=inp(t,pc);i.type="password";i.style.cssText="display:block;width:100%;box-sizing:border-box;margin:8px 0;padding:12px";return i;});
+ const msg=el("p","",pc);msg.setAttribute("role","alert");
+ btn("تغيير كلمة المرور",async()=>{if(np.value.length<8||np.value!==np2.value){msg.textContent="الجديدة 8 خانات على الأقل، ولازم تتطابق مع التأكيد.";return;}
+  try{await AU.reauthenticateWithCredential(user,AU.EmailAuthProvider.credential(user.email,op.value));await AU.updatePassword(user,np.value);op.value=np.value=np2.value="";msg.textContent="اتغيرت كلمة المرور.";}catch(e){msg.textContent="تعذر التغيير. راجع كلمة المرور الحالية والإنترنت.";}},pc);
  const a=document.getElementById("acct"),b=el("button",null,null);b.type="button";b.className="card setrow";el("span","السكن والأعضاء",b);b.onclick=open;a.prepend(b);
 }
