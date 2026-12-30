@@ -43,9 +43,11 @@ function pinScreen(mode){
 }
 const bar=el("div",null,document.body);bar.style.textAlign="center";
 bar.id="fbar";btn("الأرشيف والتقارير",archive,bar).id="arch";
-btn("تعيين / تغيير PIN",()=>{if(saved()){pinScreen("change");const w=setInterval(()=>{if(!document.getElementById("pinbox")){clearInterval(w);pinScreen("set");}},200);}else pinScreen("set");},bar);
-btn("إيقاف القفل",()=>saved()&&pinScreen("off"),bar);
-btn("تسجيل خروج",logout,bar);
+const acct=el("div",null,document.querySelector("main"));acct.id="acct";
+const row=(t,go)=>{const b=btn("",go,acct);b.className="card setrow";el("span",t,b);return b;};
+row("تعيين / تغيير PIN",()=>{if(saved()){pinScreen("change");const w=setInterval(()=>{if(!document.getElementById("pinbox")){clearInterval(w);pinScreen("set");}},200);}else pinScreen("set");});
+row("إيقاف القفل",()=>saved()&&pinScreen("off"));
+row("تسجيل خروج",logout);
 if(saved())pinScreen("open");
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&saved())pinScreen("open");});
 }

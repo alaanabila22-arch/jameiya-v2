@@ -198,12 +198,12 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:500;padding:8px 2px}s
 <details class="card" id="invd">
   <summary>دعوة الأصدقاء والإعدادات</summary>
   <p class="note">رابط الدعوة (أي حد معاه الرابط يقدر يشوف ويسجل، فابعته لأصحابك بس):</p>
-  <input class="code" id="link" readonly aria-label="رابط الدعوة">
+  <input class="code" id="link" readonly hidden><a id="linkA" target="_blank" rel="noopener" style="display:block;padding:12px;text-align:center;font-weight:700;color:var(--accent);text-decoration:underline">حمّل تطبيق جمعية السكن من هنا</a>
   <div class="g2" style="margin-top:8px">
     <button class="add sec" id="copyBtn" type="button" style="margin:0">نسخ الرابط</button>
     <button class="add sec" id="shareBtn" type="button" style="margin:0" hidden>مشاركة</button>
   </div>
-  <button class="add sec" id="qrBtn" type="button" style="margin-top:8px">عرض QR code للدعوة</button>
+  <button class="add sec" id="qrBtn" type="button" hidden style="display:none">عرض QR code للدعوة</button>
   <div class="qr" id="qrbox" hidden></div>
   <p class="note">كود المجموعة (لو فتحت التطبيق المثبّت على آيفون هتحتاجه مرة واحدة):</p>
   <input class="code" id="codeShow" readonly aria-label="كود المجموعة">
@@ -298,7 +298,7 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:500;padding:8px 2px}s
   let now=new Date(),CUR=mk(now),VM=CUR,editing=null,dirty=false,lastKey="",tt,loaded=false,pending=false;
   show("app");
   const link=location.origin+location.pathname;
-  $("link").value=link;$("codeShow").value=user.email.split("@")[0];
+  $("link").value=link;$("linkA").href=link;$("codeShow").value=user.email.split("@")[0];
   if(navigator.share)$("shareBtn").hidden=false;
   $("shareBtn").onclick=()=>navigator.share({title:"جمعية السكن",text:"انضم لمجموعة جمعية السكن",url:link}).then(()=>logAct("شارك رابط الدعوة")).catch(()=>{});
   $("copyBtn").onclick=()=>{(navigator.clipboard?navigator.clipboard.writeText(link):Promise.reject()).then(()=>{toast("تم نسخ الرابط.");logAct("نسخ رابط الدعوة");}).catch(()=>{$("link").select();toast("انسخ الرابط من الخانة يدويا.");});};
@@ -450,6 +450,7 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:500;padding:8px 2px}s
   $("repTxt").onclick=()=>{if(!loaded){repMsg("استنى لحد ما البيانات تتحمل وجرّب تاني.");return;}window.open("https://wa.me/?text="+encodeURIComponent(reportText()),"_blank");logAct("أرسل تقرير شهر "+mname(VM)+" على واتساب");};
 
   /* ---- QR invite ---- */
+  setTimeout(()=>$("qrBtn").click(),0);
   function loadQR(){
     const urls=["https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js","https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"];
     return new Promise((res,rej)=>{
