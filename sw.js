@@ -1,6 +1,6 @@
 /* جمعية السكن - service worker
    بيجيب آخر نسخة من الموقع كل مرة والنت شغال، ولو مفيش نت بيستخدم آخر نسخة محفوظة. */
-const CACHE = "jameiya-dev-v17";
+const CACHE = "jameiya-dev-v18";
 const INDEX = new Request("./index.html");
 
 self.addEventListener("install", () => {
@@ -23,7 +23,7 @@ self.addEventListener("fetch", (e) => {
 
   if (u.origin === location.origin) {
     // ملفات الموقع نفسه: النت الأول، والمحفوظ لو مفيش نت
-    const key = r.mode === "navigate" ? INDEX : r;
+    const key = r;
     e.respondWith(
       fetch(r, { cache: "no-store" })
         .then((res) => {
