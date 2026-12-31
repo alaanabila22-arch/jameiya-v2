@@ -15,7 +15,7 @@ async function archive(){
   const years=[...new Set(all.map(x=>x.d.slice(0,4)))].sort().reverse();
   const list=el("div",null,body),M=i=>new Date(2000,i,1).toLocaleDateString("ar-EG",{month:"long"});
   const show=(y,m,d)=>{list.textContent="";if(y)btn("رجوع",()=>d?show(y,m):m?show(y):show(),list);
-   el("h3",[y,m&&M(m-1),d].filter(Boolean).join(" / ")||"السنين",list);
+   el("h3",[d,m&&M(m-1),y].filter(Boolean).join(" - ")||"السنين",list);
    const g=el("div",null,list);g.style.cssText="display:grid;gap:8px;grid-template-columns:repeat("+(m?5:3)+",1fr)";
    const sq=(t,sub,go)=>{const x=btn(t,go,g);x.style.cssText="min-height:68px;margin:0;padding:4px";el("div",sub,x).style.fontSize=".7rem";x.disabled=!sub;if(!sub)x.style.opacity=.45;};
    const inx=p=>all.filter(x=>x.d.startsWith(p)),two=n=>String(n).padStart(2,"0");
@@ -23,7 +23,7 @@ async function archive(){
    else if(!m)for(let i=1;i<=12;i++){const a=inx(y+"-"+two(i));sq(M(i-1),a.length?fmt(sum(a)):"",()=>show(y,i));}
    else if(!d){for(let i=1;i<=new Date(y,m,0).getDate();i++){const a=inx(y+"-"+two(m)+"-"+two(i));sq(String(i),a.length?fmt(sum(a)):"",()=>show(y,m,i));}
     const a=inx(y+"-"+two(m));[...new Set(a.map(x=>x.p))].forEach(p=>el("p",name(p)+": "+fmt(sum(a.filter(x=>x.p===p))),list));}
-   else{g.remove();inx(y+"-"+two(m)+"-"+two(d)).forEach(x=>el("p",(x.n||"مشتريات")+" | "+fmt(Number(x.a))+" | دفعها "+name(x.p)+(x.rec?" • سجلها "+name(x.rec):""),list));}};
+   else{g.remove();inx(y+"-"+two(m)+"-"+two(d)).forEach(x=>el("p",(x.n||"مشتريات")+" ← "+fmt(Number(x.a))+" "+cur+" | دفعها "+name(x.p)+(x.rec?" وسجلها "+name(x.rec):""),list));}};
   show();
  }catch(e){body.textContent="تعذر تحميل البيانات. اتأكد من الإنترنت وحاول تاني.";}
 }
@@ -61,7 +61,7 @@ const pc=el("div",null,mine);pc.className="card";el("b","قفل PIN",pc);const s
 const state=()=>st.textContent=saved()?"الحالة: مفعّل":"الحالة: متوقف";state();setInterval(state,1000);
 const row=(t,go)=>{const b=btn("",go,mine);b.className="card setrow";el("span",t,b);return b;};
 row("تعيين / تغيير PIN",()=>{if(saved()){pinScreen("change");const w=setInterval(()=>{if(!document.getElementById("pinbox")){clearInterval(w);pinScreen("set");}},200);}else pinScreen("set");});
-row("إيقاف القفل",()=>saved()&&confirm("متأكد إنك عايز توقف قفل PIN؟")&&pinScreen("off"));
+row("إيقاف القفل",async()=>{if(saved()&&await window.jpAsk("متأكد إنك عايز توقف قفل PIN؟"))pinScreen("off");});
 row("تسجيل خروج",logout);
 const pins=el("div");pins.style.cssText="display:grid;grid-template-columns:1fr 1fr;gap:10px";const two=[...mine.querySelectorAll(".setrow")].slice(0,2);mine.insertBefore(pins,two[0]);two.forEach(x=>{x.style.margin="14px 0 0";pins.appendChild(x);});
 if(saved())pinScreen("open");

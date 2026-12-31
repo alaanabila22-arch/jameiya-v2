@@ -161,7 +161,7 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:500;padding:8px 2px}s
   <div class="g2">
     <label class="f full">مين اللي جاب؟<select id="pp" required></select></label>
     <label class="f full">المبلغ<input type="number" id="amt" inputmode="decimal" min="0.01" step="any" required placeholder="0"></label>
-    <label class="f">جاب إيه <span style="color:var(--over)">* إلزامي</span><input type="text" id="note" maxlength="80" required aria-required="true" placeholder="مثال: غدا"><span id="noteErr" role="alert" style="color:var(--over)"></span></label>
+    <label class="f">جاب إيه<input type="text" id="note" maxlength="80" placeholder="مثال: غدا"><span id="noteErr" role="alert" style="color:var(--over)"></span></label>
     <label class="f">اليوم والساعة<input type="datetime-local" id="dt" required></label>
   </div>
   <button class="add" id="addBtn" type="submit">سجّل</button>
@@ -284,7 +284,7 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:500;padding:8px 2px}s
     return;
   }
   const legacy=user.email.endsWith("@jameiya.local");
-  if(!legacy&&!user.emailVerified){show("join");const box=$("join");box.innerHTML='<div class="card"><h2>أكد بريدك</h2><p>بعتنالك رابط تأكيد. افتحه وارجع اضغط «تم». ولو مش لاقيه بص في Spam.</p><p id="vt" role="status"></p><button type="button" class="add" id="vok">تم</button><button type="button" class="add sec" id="vre">إرسال الرابط تاني</button><button type="button" class="add sec" id="vbk">رجوع</button></div>';
+  if(!legacy&&!user.emailVerified){show("join");const box=$("join");box.innerHTML='<div class="card"><h2>أكد بريدك</h2><p>بعتنالك رابط تأكيد. افتحه وارجع اضغط «تم». لو مش لاقي اللينك دور في البريد غير المرغوب فيه.</p><p id="vt" role="status"></p><button type="button" class="add" id="vok">تم</button><button type="button" class="add sec" id="vre">إرسال الرابط تاني</button><button type="button" class="add sec" id="vbk">رجوع</button></div>';
     $("vok").onclick=async()=>{await user.reload();await user.getIdToken(true);location.reload();};const K="jp_sent_"+user.uid;const left=()=>Math.max(0,Math.ceil((Number(localStorage.getItem(K)||0)+120000-Date.now())/1000));
     const tick=()=>{const s=left();$("vre").disabled=s>0;$("vt").textContent=s?"تقدر تطلب رسالة جديدة بعد "+Math.floor(s/60)+":"+String(s%60).padStart(2,"0"):"";};
     $("vre").onclick=async()=>{try{await AU.sendEmailVerification(user);localStorage.setItem(K,Date.now());tick();}catch(e){$("vt").textContent="تعذر الإرسال. حاول بعد شوية.";}};
@@ -338,7 +338,7 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:500;padding:8px 2px}s
     ev.preventDefault();
     const a=parseFloat($("amt").value),p=$("pp").value;if(!(a>0)||!p){$("amt").focus();return;}
     if(!gate())return;
-    if(!$("note").value.trim()){$("noteErr").textContent="اكتب جاب إيه قبل الحفظ.";$("note").focus();return;}$("noteErr").textContent="";
+    if(!$("note").value.trim()){$("noteErr").textContent="إلزامي";$("note").focus();return;}$("noteErr").textContent="";
     const was=!!editing,e={id:editing?editing.id:"e"+Date.now()+Math.floor(Math.random()*1000),p,a,n:$("note").value.trim(),d:(dirty&&$("dt").value)?$("dt").value:iso(new Date())};
     e.c=S.cur;e.rec=(editing&&editing.rec)||me;put("ent",e);logAct(was?"عدّل مشتريات "+nmOf(e.p)+": "+fmt(editing.a)+" ← "+fmt(a)+" "+S.cur:"أضاف مشتريات "+fmt(a)+" "+S.cur+" — اشتراها "+nmOf(e.p)+(e.n?" ("+e.n+")":""));endEdit();const k=e.d.slice(0,7);if(k<=CUR)VM=k;dayOpen[e.d.slice(0,10)]=true;
     $("amt").value="";$("note").value="";render();$("amt").focus();
