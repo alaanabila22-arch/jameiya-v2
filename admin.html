@@ -29,6 +29,10 @@ const members=h=>show(h.name,()=>homes("users"),async b=>{const [ms,o,ppl,ent]=a
   list.forEach(x=>{const d=el("div",null,tb);d.className="card";el("b",(x.n||"")+" — "+(x.a||0)+" "+(x.c||"ج.م"),d);el("div","الدافع: "+nameOf(x.p)+" | المسجل: "+nameOf(x.rec),d);el("small",x.d||"",d);});
   const w=F.writeBatch(db);w.set(F.doc(F.collection(db,"audit")),{by:auth.currentUser.email,at:Date.now(),action:"عرض معاملات "+label+" ("+h.name+")"});await w.commit();});
  const row=(n,k)=>{const d=el("div",null,b);d.className="card";el("b",n,d);el("div",k,d);return d;};
+ const full=el("div",null,b);full.className="card";
+ el("b","معاينة كاملة للسكن (قراءة فقط)",full);
+ el("small","هتفتح زي ما الأعضاء بالظبط في تبويب جديد، من غير أي إمكانية تعديل أو حذف. هتطلب منك تسجّل دخولك كمدير تاني هناك، وبيتسجل دخولك في سجل التدقيق.",full);
+ const openFull=el("a","فتح السكن (قراءة فقط)",full);openFull.href="index.html?admin_view="+encodeURIComponent(h.id);openFull.target="_blank";openFull.rel="noopener";openFull.className="add";openFull.style.cssText="display:block;text-align:center;text-decoration:none;margin-top:8px";
  if(!o.exists())btn("عرض المعاملات",()=>txns(h.id,h.name+" (حساب السكن المشترك)"),row(h.name+" (حساب السكن المشترك)","مستخدم أساسي"),"alt");
  ms.forEach(x=>btn("عرض المعاملات",()=>txns(x.pid||x.id,x.name),row(x.name,o.exists()&&o.data().owner===x.id?"مستخدم أساسي":"مستخدم إضافي"+(x.role==="admin"?" (مشرف)":"")),"alt"));
  el("p","أسماء الأشخاص في الحسابات: "+(ppl.map(x=>x.n).join("، ")||"لا يوجد"),b);
